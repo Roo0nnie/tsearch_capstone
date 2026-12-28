@@ -38,7 +38,6 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserExportController;
 // ======================= Admin Route Method ================================
 Route::get('admin/login', [AdminLoginController::class, 'showLoginForm'])->name('admin.login');
-Route::post('admin/login', [AdminLoginController::class, 'login'])->name('admin.login.submit');
 Route::post('admin/logout', [AdminLoginController::class, 'logout'])->name('admin.logout');
 Route::get('admin/register', [RegisterController::class, 'showRegistrationForm'])->name('admin.register');
 Route::post('/admin/admin', [AdminAuthController::class, 'store'])->name('admin.admin.store');

@@ -21,13 +21,16 @@ class AdminLoginController extends Controller
 
     public function showLoginForm()
     {
+        // Admins sign in on the shared login page; this URL is kept for old links.
+        $redirect = redirect()->route('login', ['userType' => 'admin']);
+
         if (Auth::guard('admin')->check()) {
             Auth::guard('admin')->logout();
 
-            return redirect()->to('admin/login')->with('message', 'You have been logged out due to re-login attempt.');
+            return $redirect->with('message', 'You have been logged out due to re-login attempt.');
         }
 
-        return view('admin.auth.login');
+        return $redirect;
     }
 
     // public function login(Request $request)
