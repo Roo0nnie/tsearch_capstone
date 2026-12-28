@@ -75,12 +75,12 @@
                     @endforelse
                 </ul>
 
-                <button type="submit" class="custom-button">Save Preferences</button>
+                <button type="submit" id="submit-button" class="custom-button">Save Preferences</button>
             </form>
 
         </div>
 
-        <script src="{{ asset('js/user_preference.js') }}"></script>
+        @vite('resources/js/user_preference.js')
     @endsection
 
     @section('footer')

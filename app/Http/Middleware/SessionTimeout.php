@@ -25,7 +25,7 @@ class SessionTimeout
                 $this->logLogout();
                 Auth::logout();
                 Session::flush();
-                return redirect()->route('login')->withErrors(['message' => 'You have been logged out due to inactivity.']);
+                return redirect()->route('landing.page')->withErrors(['message' => 'You have been logged out due to inactivity.']);
             }
         }
 

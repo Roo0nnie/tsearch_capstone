@@ -279,7 +279,7 @@ class AdminAuthController extends Controller
 
                 $valid_admins =  count($insert_data) - count($invalid_admins);
 
-                return redirect()->route('admin.admin')->with('success', $valid_admins . ' admins added successfully. ' . count($invalid_admins) . ' invalid entries.');
+                return redirect()->route('super_admin.admin')->with('success', $valid_admins . ' admins added successfully. ' . count($invalid_admins) . ' invalid entries.');
             }
         }
 

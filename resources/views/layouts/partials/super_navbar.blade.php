@@ -30,7 +30,7 @@
                 <li class="nav-item topbar-user dropdown hidden-caret">
                     <a class="dropdown-toggle profile-pic" data-ui-toggle="dropdown" href="#" aria-expanded="false">
                         @if (Auth::user()->profile)
-                            <img src="{{ asset('assets/img/superadmin_profile/' . Auth::user()->profile) }}" alt="Profile"
+                            <img src="{{ asset(Auth::user()->profile ? 'assets/img/superadmin_profile/' . Auth::user()->profile : 'assets/img/default.png') }}" alt="Profile"
                                 class="rounded-circle" width="30" height="30">
                         @else
                             <img src="{{ asset('assets/img/superadmin_profile/default.png') }}" alt="Profile"

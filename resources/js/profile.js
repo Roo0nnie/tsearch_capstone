@@ -1,6 +1,6 @@
-document.getElementById("currpass").onkeyup = function () {
+document.getElementById("currpass")?.addEventListener("keyup", () => {
     validateCurrentPassword();
-};
+});
 
 function validateCurrentPassword() {
     let currPass = document.getElementById("currpass").value;

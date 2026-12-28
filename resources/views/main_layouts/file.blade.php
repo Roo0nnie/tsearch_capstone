@@ -8,7 +8,6 @@
 @endsection
 
 @section('content')
-<script src="{{ asset('js/rating.js') }}"></script>
 <script>
     document.addEventListener('contextmenu', function(e) {
         e.preventDefault();
@@ -146,7 +145,7 @@
                                 </form>
                             @endif
 
-                            <span class="btn btn-cite">Downloads: {{ $imrad->imradMetric->downloads }}</span>
+                            <span class="btn btn-cite">Downloads: {{ $imrad->imradMetric->downloads ?? 0 }}</span>
                         </div>
 
                         <div>

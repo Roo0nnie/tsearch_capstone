@@ -15,6 +15,7 @@ export default defineConfig({
                 "resources/js/guest_search.js",
                 "resources/js/imrad_search.js",
                 "resources/js/rating.js",
+                "resources/js/user_preference.js",
             ],
             refresh: true,
         }),

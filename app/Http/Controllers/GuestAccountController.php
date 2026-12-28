@@ -86,7 +86,7 @@ class GuestAccountController extends Controller
     {
         $user = Auth::guard('guest_account')->user();
         if (!$user) {
-            return redirect()->route('login')->with('error', 'Please log in to continue.');
+            return redirect()->route('guest.account.login')->with('error', 'Please log in to continue.');
         }
 
         $logHistoryCount = LogHistory::where('user_code', $user->user_code)
@@ -122,7 +122,7 @@ class GuestAccountController extends Controller
 
         try {
             Notification::send($user, new CustomUserCode($token, $user->user_code));
-            return redirect()->route('login')->with(['status' => 'Your User Code has been sent to your email. Check before login']);
+            return redirect()->route('guest.account.login')->with(['status' => 'Your User Code has been sent to your email. Check before login']);
         } catch (\Exception $e) {
             return back()->withErrors(['user_code' => 'Failed to send the User Code. Please try again.']);
         }
@@ -228,7 +228,7 @@ class GuestAccountController extends Controller
             return redirect()->route('guest.account.home')->with('success', 'Email verified successfully!');
         }
 
-        return redirect()->route('login')->with('error', 'Invalid verification link.');
+        return redirect()->route('guest.account.login')->with('error', 'Invalid verification link.');
     }
 
     public function view(Request $request)

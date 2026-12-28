@@ -11,7 +11,7 @@ class InvalidFacultyController extends Controller
 {
     public function edit(InvalidFaculty $invalidfaculty)
     {
-        return view('admin.admin_page.faculty.invalidfacultyEdit', ['invalidfaculty' => $invalidfaculty]);
+        return view('superadmin.faculty.invalidfacultyEdit', ['invalidfaculty' => $invalidfaculty]);
     }
 
     // =================== If execute, user can update information ==========================

@@ -328,7 +328,7 @@
                         <div class="card">
                             <div class="card-body">
                                 @if ($admin->profile)
-                                    <img src="{{ asset('assets/img/admin_profile/' . $admin->profile) }}" alt="Profile"
+                                    <img src="{{ asset($admin->profile ? 'assets/img/admin_profile/' . $admin->profile : 'assets/img/default.png') }}" alt="Profile"
                                         class="rounded-circle" width="100%" height="100%">
                                 @else
                                     <img src="{{ asset('assets/img/admin_profile/default.png') }}" alt="Profile"

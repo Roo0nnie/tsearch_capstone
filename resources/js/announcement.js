@@ -3,7 +3,7 @@ const checkboxes = document.querySelectorAll(
     'input[name="distributed_to[]"]:not(#distributed_to_all)'
 );
 
-allCheckbox.addEventListener("change", function () {
+allCheckbox?.addEventListener("change", function () {
     checkboxes.forEach((checkbox) => {
         checkbox.checked = this.checked;
     });
@@ -12,9 +12,9 @@ allCheckbox.addEventListener("change", function () {
 checkboxes.forEach((checkbox) => {
     checkbox.addEventListener("change", function () {
         if (!this.checked) {
-            allCheckbox.checked = false;
+            if (allCheckbox) allCheckbox.checked = false;
         } else {
-            allCheckbox.checked = Array.from(checkboxes).every(
+            if (allCheckbox) allCheckbox.checked = Array.from(checkboxes).every(
                 (cb) => cb.checked
             );
         }
@@ -25,6 +25,10 @@ checkboxes.forEach((checkbox) => {
 document.addEventListener("DOMContentLoaded", function () {
     const startInput = document.getElementById("start");
     const endInput = document.getElementById("end");
+
+    if (!startInput || !endInput) {
+        return;
+    }
 
     const today = new Date().toISOString().slice(0, 16);
     startInput.min = today;

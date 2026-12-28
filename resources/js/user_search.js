@@ -1,14 +1,14 @@
-document.getElementById("query_user").addEventListener("keyup", searchUser);
+document.getElementById("query_user")?.addEventListener("keyup", searchUser);
 document
     .getElementById("query_user_active")
-    .addEventListener("keyup", searchUserActive);
+    ?.addEventListener("keyup", searchUserActive);
 document
     .getElementById("query_user_deactive")
-    .addEventListener("keyup", searchUserDeactive);
+    ?.addEventListener("keyup", searchUserDeactive);
 
 document
     .getElementById("query_user_invalid")
-    .addEventListener("keyup", debounce(searchUserInvalid, 300));
+    ?.addEventListener("keyup", debounce(searchUserInvalid, 300));
 
 function searchUserActive() {
     let query_user = document.getElementById("query_user_active").value;

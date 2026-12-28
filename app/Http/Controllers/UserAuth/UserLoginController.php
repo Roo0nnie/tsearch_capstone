@@ -251,7 +251,7 @@ class UserLoginController extends Controller
         $user = Auth::guard('user')->user();
 
         if (!$user) {
-            return redirect()->route('login')->with('error', 'Please log in to continue.');
+            return redirect()->route('landing.page')->with('error', 'Please log in to continue.');
         }
 
         $logHistoryCount = LogHistory::where('user_code', $user->user_code)
@@ -285,7 +285,7 @@ class UserLoginController extends Controller
             return redirect()->route('home')->with('success', 'Email verified successfully!');
         }
 
-        return redirect()->route('login')->with('error', 'Invalid verification link.');
+        return redirect()->route('landing.page')->with('error', 'Invalid verification link.');
     }
 
     public function username()

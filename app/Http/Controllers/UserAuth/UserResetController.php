@@ -82,7 +82,7 @@ class UserResetController extends Controller
             case 'admin':
                 return route('admin.dashboard');
             default:
-                return route('login');
+                return route('landing.page');
         }
     }
 

@@ -95,7 +95,7 @@
                                     </div>
                                 </li>
                                 @if (Auth::user()->profile)
-                                    <img src="{{ asset('assets/img/guest_profile/' . Auth::user()->profile) }}"
+                                    <img src="{{ asset(Auth::user()->profile ? 'assets/img/guest_profile/' . Auth::user()->profile : 'assets/img/default.png') }}"
                                         alt="Profile" class="rounded-circle profile-image mx-2"
                                         style="width: 40px; height: 40px; object-fit: cover;" />
                                 @else

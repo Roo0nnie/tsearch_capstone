@@ -11,7 +11,7 @@ class InvalidUserController extends Controller
 {
     public function edit(InvalidUser $invaliduser)
     {
-        return view('admin.admin_page.user.invaliduserEdit', ['invaliduser' => $invaliduser]);
+        return view('superadmin.student.invaliduserEdit', ['invaliduser' => $invaliduser]);
     }
 
     // =================== If execute, user can update information ==========================

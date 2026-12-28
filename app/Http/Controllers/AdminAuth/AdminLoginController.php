@@ -82,7 +82,7 @@ class AdminLoginController extends Controller
         $user = Auth::guard('admin')->user();
 
         if (!$user) {
-            return redirect()->route('login')->with('error', 'Please log in to continue.');
+            return redirect()->route('login', ['userType' => 'admin'])->with('error', 'Please log in to continue.');
         }
 
         $logHistoryCount = LogHistory::where('user_code', $user->user_code)
@@ -115,6 +115,6 @@ class AdminLoginController extends Controller
             return redirect()->route('admin.dashboard')->with('success', 'Email verified successfully!');
         }
 
-        return redirect()->route('login')->with('error', 'Invalid verification link.');
+        return redirect()->route('login', ['userType' => 'admin'])->with('error', 'Invalid verification link.');
     }
 }

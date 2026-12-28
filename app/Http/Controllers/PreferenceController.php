@@ -47,6 +47,11 @@ class PreferenceController extends Controller
         $user_code = Auth::user()->user_code;
         $admins = Admin::all();
 
+        $preference = Preference::where('user_code', $user_code)->first();
+        $selectedAuthors = array_filter(explode(',', $preference->authors ?? ''));
+        $selectedAdvisers = array_filter(explode(',', $preference->advisers ?? ''));
+        $selectedDepartments = array_filter(explode(',', $preference->departments ?? ''));
+
         return view('user_preference.user_preference', compact(
             'authorList',
             'adviserList',

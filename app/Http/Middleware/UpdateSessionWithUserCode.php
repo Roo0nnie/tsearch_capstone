@@ -21,6 +21,11 @@ class UpdateSessionWithUserCode
     {
 
         $response = $next($request);
+
+        if (!$request->hasSession()) {
+            return $response;
+        }
+
         $sessionId = $request->session()->getId();
         $accountResolver = app(AccountResolver::class);
         $user = $accountResolver->user();

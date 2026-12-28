@@ -25,6 +25,14 @@ return Application::configure(basePath: dirname(__DIR__))
             AdminVerified::class,
         ]);
 
+        // Signed-out visitors go to the login page that matches the area they asked for.
+        $middleware->redirectGuestsTo(fn ($request) => match (true) {
+            $request->is('admin/*', 'report/*') => route('login', ['userType' => 'admin']),
+            $request->is('super_admin/*', 'superadmin/*') => route('login', ['userType' => 'superadmin']),
+            $request->is('guest/account/*') => route('guest.account.login'),
+            default => route('landing.page'),
+        });
+
         $middleware->alias([
             'role' => EnsureRole::class,
             'permission' => EnsurePermission::class,

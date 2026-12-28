@@ -39,9 +39,7 @@
             </div>
             <form method="POST" enctype="multipart/form-data" id="profileForm"
                 action="
-                    @if (Auth::guard('admin')->check()) {{ route('admin.update', ['user_code' => encrypt($user->user_code)]) }}
-                    @else
-                        {{ route('guest.account.update', ['user_code' => encrypt($user->user_code)]) }} @endif
+                    {{ route('guest.account.update', ['user_code' => encrypt($user->user_code)]) }}
                     ">
                 @csrf
 
@@ -74,7 +72,7 @@
                         <div class="col-md-4 mb-3">
                             <div class="border p-4 rounded text-center">
                                 <!-- Profile Image -->
-                                <img src="{{ asset('assets/img/guest_profile/' . Auth::user()->profile) }}"
+                                <img src="{{ asset(Auth::user()->profile ? 'assets/img/guest_profile/' . Auth::user()->profile : 'assets/img/default.png') }}"
                                     alt="Profile Image" class="rounded-circle mb-3 mx-auto d-block" style="width: 150px;">
 
                                 <!-- User Name -->

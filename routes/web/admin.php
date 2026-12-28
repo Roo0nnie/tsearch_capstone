@@ -55,7 +55,6 @@ Route::group(['middleware' => ['auth:admin', \App\Http\Middleware\AdminVerified:
     Route::post('admin/passwordcheck/{user_code}', [ProfileController::class, 'currPass']);
 
     // ======================= Dashboard ADMIN Objectives: Report Generation ================================
-    Route::get('admin/report', [AdminAuthController::class, 'report'])->name('admin.report');
     Route::get('admin/file-upload', [AdminAuthController::class, 'file_upload'])->name('report.generation.file.upload');
     Route::get('/report/file-sdg', [AdminAuthController::class, 'file_sdg'])->name('report.generation.file.sdg');
     Route::get('/report/file-rating', [AdminAuthController::class, 'file_rating'])->name('report.generation.file.rating');

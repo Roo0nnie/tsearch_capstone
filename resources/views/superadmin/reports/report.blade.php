@@ -118,20 +118,14 @@
                     options: {
                         responsive: true,
                         scales: {
-                            xAxes: [{
+                            x: {
                                 stacked: false,
-                            }],
-                            yAxes: [{
-                                ticks: {
-                                    beginAtZero: true,
-                                    max: yAxisMax, // Set dynamic max
-                                },
+                            },
+                            y: {
+                                beginAtZero: true,
+                                suggestedMax: yAxisMax,
                                 stacked: false,
-                            }],
-                        },
-                        title: {
-                            display: true,
-                            text: "",
+                            },
                         },
                     },
                 });

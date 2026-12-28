@@ -82,9 +82,6 @@
     <script src="{{ asset('assets/js/plugin/jsvectormap/jsvectormap.min.js') }}"></script>
     <script src="{{ asset('assets/js/plugin/jsvectormap/world.js') }}"></script>
     <script src="{{ asset('assets/js/plugin/gmaps/gmaps.js') }}"></script>
-    <script src="{{ asset('assets/js/report_demo.js') }}"></script>
-    <script src="{{ asset('assets/js/reportBar_demo.js') }}"></script>
-    <script src="{{ asset('assets/js/chart.js') }}"></script>
 
 </body>
 

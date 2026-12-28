@@ -20,7 +20,7 @@
                     <div class=" col-12x text-center">
 
                         <div class="circle mb-4">
-                            <img src="/resources/image/logo.png" class="img-fluid" alt="">
+                            <img src="{{ asset('assets/img/kaiadmin/ssu_logo.png') }}" class="img-fluid" alt="">
                         </div>
                         <h1>Thesis Management System</h1>
                         <p>Sorsogon State University</p>

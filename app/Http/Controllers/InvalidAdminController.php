@@ -75,7 +75,7 @@ class InvalidAdminController extends Controller
             $invalidadmin->save();
         }
 
-        return redirect()->route('admin.admin')->with('success', 'Invalid admin updated successfully.');
+        return redirect()->route('super_admin.admin')->with('success', 'Invalid admin updated successfully.');
     }
 
 

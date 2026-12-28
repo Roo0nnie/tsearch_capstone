@@ -1,18 +1,18 @@
 document
     .getElementById("query_guest")
-    .addEventListener("keyup", debounce(searchFaculty, 300));
+    ?.addEventListener("keyup", debounce(searchFaculty, 300));
 
 document
     .getElementById("query_guest_active")
-    .addEventListener("keyup", debounce(searchFacultyActive, 300));
+    ?.addEventListener("keyup", debounce(searchFacultyActive, 300));
 
 document
     .getElementById("query_guest_inactive")
-    .addEventListener("keyup", debounce(searchFacultyInactive, 300));
+    ?.addEventListener("keyup", debounce(searchFacultyInactive, 300));
 
 document
     .getElementById("query_guest_invalid")
-    .addEventListener("keyup", debounce(searchFacultyInvalid, 300));
+    ?.addEventListener("keyup", debounce(searchFacultyInvalid, 300));
 
 function searchFaculty() {
     let query_user = document.getElementById("query_guest").value;

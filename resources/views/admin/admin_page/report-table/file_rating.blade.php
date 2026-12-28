@@ -312,8 +312,8 @@
                                                     <td>{{ $count++ }}</td>
                                                     <td>{{ $imrad->category }}</td>
                                                     <td>{{ $imrad->title }}</td>
-                                                    <td>{{ $imrad->imradMetric->downloads }}</td>
-                                                    <td>{{ $imrad->imradMetric->rates }}</td>
+                                                    <td>{{ $imrad->imradMetric->downloads ?? 0 }}</td>
+                                                    <td>{{ $imrad->imradMetric->rates ?? 0 }}</td>
                                                     <td>{{ $userCount }}</td>
                                                     <td>{{ $imrad->publication_date }}</td>
                                                     <td>{{ $imrad->location }}</td>

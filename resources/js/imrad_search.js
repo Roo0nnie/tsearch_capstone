@@ -1,8 +1,8 @@
-document.getElementById("query_imrad").addEventListener("keyup", searchImrad);
+document.getElementById("query_imrad")?.addEventListener("keyup", searchImrad);
 document
     .getElementById("query_archive")
-    .addEventListener("keyup", searchArchive);
-document.getElementById("query_temp").addEventListener("keyup", searchTemp);
+    ?.addEventListener("keyup", searchArchive);
+document.getElementById("query_temp")?.addEventListener("keyup", searchTemp);
 
 function searchImrad() {
     let query_imrad = document.getElementById("query_imrad").value;

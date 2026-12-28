@@ -438,7 +438,7 @@
                         <div class="col-lg-4 col-md-6 col-12 order-1 order-md-2 order-lg-2">
                             <div class="card">
                                 <div class="card-body">
-                                    <img src="{{ asset('assets/img/guest_profile/' . $guestAccount->profile) }}"
+                                    <img src="{{ asset($guestAccount->profile ? 'assets/img/guest_profile/' . $guestAccount->profile : 'assets/img/default.png') }}"
                                         alt="Profile" class="rounded-circle" width="100%" height="100%">
                                     <div class="text-center mt-3">
                                         <h3>{{ $guestAccount->name }}</h3>

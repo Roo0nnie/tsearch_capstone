@@ -81,8 +81,8 @@
                     <td>{{ $item->title }}</td>
                     <td>{{ $item->author }}</td>
                     <td>{{ $item->adviser }}</td>
-                    <td>{{ $item->imradMetric->downloads }}</td>
-                    <td>{{ $item->imradMetric->rates }}</td>
+                    <td>{{ $item->imradMetric->downloads ?? 0 }}</td>
+                    <td>{{ $item->imradMetric->rates ?? 0 }}</td>
                     <td>{{ $userCount }}</td>
                     <td>{{ $item->department }}</td>
                     <td>{{ $item->publication_date }}</td>

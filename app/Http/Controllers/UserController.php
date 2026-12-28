@@ -33,10 +33,10 @@ class UserController extends Controller
             return view('superadmin.student.user', compact('users', 'invalidusers'));
         } elseif (Auth::guard('admin')->check()) {
 
-            return view('admin.admin_page.user.user', compact('users', 'invalidusers'));
+            return view('superadmin.student.user', compact('users', 'invalidusers'));
         } else {
 
-            return redirect()->route('login')->withErrors('Unauthorized access.');
+            return redirect()->route('landing.page')->withErrors('Unauthorized access.');
         }
     }
 
@@ -70,7 +70,7 @@ class UserController extends Controller
     // =================== If execute, will redirect to admin.admin_page.user.userCreate ==========================
     public function create()
     {
-        return view('admin.admin_page.user.userCreate');
+        return view('superadmin.student.userCreate');
     }
 
     // =================== If execute, will redirect to admin.user along with success message ==========================
@@ -118,7 +118,7 @@ class UserController extends Controller
     // =================== If execute, will redirect to admin.admin_page.user.userEdit along with user data to edit user ==========================
     public function edit(User $user)
     {
-        return view('admin.admin_page.user.userEdit', ['user' => $user]);
+        return view('superadmin.student.userEdit', ['user' => $user]);
     }
 
     // =================== If execute, user can update information ==========================

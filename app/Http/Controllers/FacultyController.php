@@ -31,7 +31,8 @@ class FacultyController extends Controller
     // =================== If execute, will redirect to admin.admin_page.user.userCreate ==========================
     public function create()
     {
-        return view('admin.admin_page.faculty.facultyCreate');
+        // creating faculty here is switched off (no store route); accounts are managed on the faculty page
+        return redirect()->route('admin.faculty');
     }
 
     // =================== If execute, will redirect to admin.user along with success message ==========================
@@ -73,7 +74,7 @@ class FacultyController extends Controller
     // =================== If execute, will redirect to admin.admin_page.user.userEdit along with user data to edit user ==========================
     public function edit(Faculty $faculty)
     {
-        return view('admin.admin_page.faculty.facultyEdit', ['faculty' => $faculty]);
+        return view('superadmin.faculty.facultyEdit', ['faculty' => $faculty]);
     }
 
     // =================== If execute, user can update information ==========================
@@ -140,7 +141,7 @@ class FacultyController extends Controller
         $user = Auth::guard('faculty')->user();
 
         if (!$user) {
-            return redirect()->route('login')->with('error', 'Please log in to continue.');
+            return redirect()->route('landing.page')->with('error', 'Please log in to continue.');
         }
 
         $logHistoryCount = LogHistory::where('user_code', $user->user_code)
@@ -353,7 +354,7 @@ class FacultyController extends Controller
             return redirect()->route('faculty.home')->with('success', 'Email verified successfully!');
         }
 
-        return redirect()->route('login')->with('error', 'Invalid verification link.');
+        return redirect()->route('landing.page')->with('error', 'Invalid verification link.');
     }
 
 }

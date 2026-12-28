@@ -89,6 +89,6 @@ public function recover(Admin $admin) {
         'delete_by' => null,
         'permanent_delete' => null,
     ]);
-    return redirect()->route('superadmin.trash')->with('success', 'User recovered successfully.');
+    return redirect()->route('superadmin.trash-bin')->with('success', 'User recovered successfully.');
 }
 }

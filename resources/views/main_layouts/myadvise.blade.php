@@ -477,7 +477,7 @@
                                     </div>
                                 </div>
                                 <span class="btn btn-cite mx-1">Downloads:
-                                    {{ $savefile->imrad->imradMetric->downloads }}</span>
+                                    {{ $savefile->imrad->imradMetric->downloads ?? 0 }}</span>
 
                             </div>
                             <div class="">

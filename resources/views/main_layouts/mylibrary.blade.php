@@ -490,7 +490,7 @@
                                 <button type="button" class="btn btn-save"
                                     onclick="unsaveImradForms({{ $savefile->imrad->id }})">Unsave</button>
                                 <span class="btn btn-cite mx-1">Downloads:
-                                    {{ $savefile->imrad->imradMetric->downloads }}</span>
+                                    {{ $savefile->imrad->imradMetric->downloads ?? 0 }}</span>
 
                             </div>
                             <div class="">

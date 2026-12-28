@@ -221,7 +221,7 @@
                 bulkActionButtons.style.display = anyChecked ? "block" : "none";
             };
 
-            selectAllCheckbox.addEventListener("change", (e) => {
+            selectAllCheckbox?.addEventListener("change", (e) => {
                 rowCheckboxes.forEach(checkbox => checkbox.checked = e.target.checked);
                 updateBulkActionButtons();
             });
@@ -230,7 +230,7 @@
                 checkbox.addEventListener("change", updateBulkActionButtons);
             });
 
-            document.getElementById("delete-selected").addEventListener("click", () => {
+            document.getElementById("delete-selected")?.addEventListener("click", () => {
                 const rowCheckboxes = document.querySelectorAll(".row-checkbox");
                 const selectedIds = Array.from(rowCheckboxes)
                     .filter(checkbox => checkbox.checked)
@@ -277,7 +277,7 @@
             });
 
 
-            document.getElementById("archive-selected").addEventListener("click", () => {
+            document.getElementById("archive-selected")?.addEventListener("click", () => {
                 const rowCheckboxes = document.querySelectorAll(".row-checkbox");
                 const selectedIds = Array.from(rowCheckboxes)
                     .filter(checkbox => checkbox.checked)
