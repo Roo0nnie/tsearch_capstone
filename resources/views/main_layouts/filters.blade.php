@@ -1,5 +1,6 @@
 <div class="toggle-button d-block d-md-none mb-3 mt-3 text-center"> <!-- Toggle Button for small screens -->
-    <button type="button" class="btn btn-toggle w-75" onclick="toggleFilters()">Show Filters</button>
+    <button type="button" class="btn btn-outline-primary w-100" aria-controls="filterContainer" aria-expanded="false"
+        onclick="toggleFilters(this)"><i class="fas fa-filter"></i> <span>Show Filters</span></button>
 </div>
 
 <div class=" p-3" id="filterContainer">
@@ -225,8 +226,9 @@
         // document.getElementById('filterForm').submit();
     }
 
-    function toggleFilters() {
-        const filterContainer = document.getElementById('filterContainer');
-        filterContainer.classList.toggle('show'); // Toggle the show class
+    function toggleFilters(button) {
+        const open = document.getElementById('filterContainer').classList.toggle('show');
+        button.setAttribute('aria-expanded', open);
+        button.querySelector('span').textContent = open ? 'Hide Filters' : 'Show Filters';
     }
 </script>

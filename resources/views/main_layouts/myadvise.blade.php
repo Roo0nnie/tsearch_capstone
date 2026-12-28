@@ -8,6 +8,156 @@
 @endsection
 
 @section('content')
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            abstract();
+            viewsImradForms();
+            downloadImrad();
+
+        });
+
+        function downloadImrad() {
+
+            var downloadButtons = document.querySelectorAll('[id^="downloadPdfButton-"]');
+
+            downloadButtons.forEach(function(button) {
+                button.addEventListener('click', function(event) {
+                    event.preventDefault();
+
+                    var pdfUrl = this.getAttribute('data-pdf-url');
+                    var imradId = this.getAttribute('data-imrad-id');
+
+                    fetch(`/update-downloads/${imradId}`, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                    .getAttribute('content'),
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.message === 'Download recorded successfully') {
+
+                                window.open(pdfUrl, '_blank');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                        });
+                });
+            });
+        }
+
+        function abstract() {
+            document.querySelectorAll('.abstract-text').forEach(function(element) {
+                abstract(element, 500);
+            })
+
+            function abstract(element, maxLength) {
+                const text = element.textContent;
+                if (text.length > maxLength) {
+                    element.textContent = text.substr(0, maxLength) + '...';
+                }
+            }
+        }
+
+        function viewsImradForms() {
+
+            var viewLinks = document.querySelectorAll('.view-imrad-link');
+
+            viewLinks.forEach(function(link) {
+                link.addEventListener('click', function(event) {
+                    event.preventDefault();
+
+                    var imradId = this.getAttribute('data-imrad-id');
+                    var pdfUrl = this.getAttribute('data-pdf-url');
+
+                    fetch(`/update-views/${imradId}`, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                    .getAttribute('content'),
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.message === 'Download recorded successfully') {
+                                setTimeout(() => {
+                                    window.location.href =
+                                        pdfUrl;
+                                }, 500);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                        });
+                });
+            });
+
+        }
+
+        function unsaveImradForms(id) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'Unsaving this item?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'Cancel',
+                customClass: {
+                    confirmButton: 'btn btn-cite',
+                    cancelButton: 'btn btn-save'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        title: 'Unsaved File!',
+                        icon: 'success',
+                        showConfirmButton: false,
+                        timer: 1500
+                    });
+
+                    setTimeout(() => {
+                        document.getElementById(`unsave-file-${id}`).submit();
+                    }, 1000);
+                } else if (result.isDismissed) {
+                    Swal.fire({
+                        title: 'Unsave canceled!',
+                        icon: 'info',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        }
+
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        })
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'PrintScreen') {
+                navigator.clipboard.writeText('Screenshots are disabled.');
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === "F12") {
+                e.preventDefault();
+            }
+            if ((e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'U')) {
+                e.preventDefault();
+            }
+        });
+    </script>
     <div class="mainWrapper" id="mainWrapper">
         <div class="left-container">
             <div class="left-item bg-white">
@@ -397,154 +547,3 @@
     @section('footer')
         @include('footer')
     @endsection
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            abstract();
-            viewsImradForms();
-            downloadImrad();
-
-        });
-
-        function downloadImrad() {
-
-            var downloadButtons = document.querySelectorAll('[id^="downloadPdfButton-"]');
-
-            downloadButtons.forEach(function(button) {
-                button.addEventListener('click', function(event) {
-                    event.preventDefault();
-
-                    var pdfUrl = this.getAttribute('data-pdf-url');
-                    var imradId = this.getAttribute('data-imrad-id');
-
-                    fetch(`/update-downloads/${imradId}`, {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                    .getAttribute('content'),
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({
-
-                            })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.message === 'Download recorded successfully') {
-
-                                window.open(pdfUrl, '_blank');
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                        });
-                });
-            });
-        }
-
-        function abstract() {
-            document.querySelectorAll('.abstract-text').forEach(function(element) {
-                abstract(element, 500);
-            })
-
-            function abstract(element, maxLength) {
-                const text = element.textContent;
-                if (text.length > maxLength) {
-                    element.textContent = text.substr(0, maxLength) + '...';
-                }
-            }
-        }
-
-        function viewsImradForms() {
-
-            var viewLinks = document.querySelectorAll('.view-imrad-link');
-
-            viewLinks.forEach(function(link) {
-                link.addEventListener('click', function(event) {
-                    event.preventDefault();
-
-                    var imradId = this.getAttribute('data-imrad-id');
-                    var pdfUrl = this.getAttribute('data-pdf-url');
-
-                    fetch(`/update-views/${imradId}`, {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                    .getAttribute('content'),
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({
-
-                            })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.message === 'Download recorded successfully') {
-                                setTimeout(() => {
-                                    window.location.href =
-                                        pdfUrl;
-                                }, 500);
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                        });
-                });
-            });
-
-        }
-
-        function unsaveImradForms(id) {
-            Swal.fire({
-                title: 'Are you sure?',
-                text: 'Unsaving this item?',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes',
-                cancelButtonText: 'Cancel',
-                customClass: {
-                    confirmButton: 'btn btn-cite',
-                    cancelButton: 'btn btn-save'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Unsaved File!',
-                        icon: 'success',
-                        showConfirmButton: false,
-                        timer: 1500
-                    });
-
-                    setTimeout(() => {
-                        document.getElementById(`unsave-file-${id}`).submit();
-                    }, 1000);
-                } else if (result.isDismissed) {
-                    Swal.fire({
-                        title: 'Unsave canceled!',
-                        icon: 'info',
-                        timer: 1500,
-                        showConfirmButton: false
-                    });
-                }
-            });
-        }
-
-        document.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-        })
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'PrintScreen') {
-                navigator.clipboard.writeText('Screenshots are disabled.');
-            }
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === "F12") {
-                e.preventDefault();
-            }
-            if ((e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'U')) {
-                e.preventDefault();
-            }
-        });
-    </script>

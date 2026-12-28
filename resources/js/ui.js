@@ -159,6 +159,11 @@ function bindShellToggles() {
 }
 
 document.addEventListener("click", (event) => {
+    const root = document.documentElement;
+    if (root.classList.contains("nav_open") && !event.target.closest(".sidebar, .topbar-toggler")) {
+        root.classList.remove("nav_open");
+    }
+
     const dropdownToggle = event.target.closest(selectors.dropdownToggle);
     if (dropdownToggle) {
         event.preventDefault();
@@ -209,6 +214,7 @@ document.addEventListener("keydown", (event) => {
         return;
     }
 
+    document.documentElement.classList.remove("nav_open");
     closeAllDropdowns();
     closeModal(document.querySelector(".modal.show"));
 });

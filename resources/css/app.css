@@ -37,19 +37,16 @@
 
     html {
         scroll-behavior: smooth;
-        overflow-x: hidden;
-        max-width: 100%;
+        overflow-x: clip;
     }
 
     body {
         @apply min-h-screen bg-brand-surface font-sans text-slate-800 antialiased;
-        overflow-x: hidden;
-        max-width: 100%;
+        overflow-x: clip;
     }
 
     #app {
-        overflow-x: hidden;
-        max-width: 100%;
+        overflow-x: clip;
     }
 
     a {
@@ -562,6 +559,7 @@
     .btn-save,
     .btn-search,
     .btn-download,
+    .btn-primary-custom,
     .btn-filter,
     .btn-category,
     button.dt-button {
@@ -1362,7 +1360,7 @@
 
     .main-panel > .container,
     .main-panel > .container-full {
-        @apply w-full max-w-none overflow-hidden px-4 pb-10 pt-[94px] sm:px-8;
+        @apply w-full min-w-0 max-w-none px-4 pb-10 pt-[94px] sm:px-8;
     }
 
     .navbar-header {
@@ -1460,9 +1458,6 @@
             @apply grid-cols-1;
         }
 
-        #filterContainer {
-            display: none;
-        }
 
         .navbar .dropdown-menu {
             position: static;
@@ -1737,5 +1732,178 @@
         .navbar-expand-lg {
             flex-wrap: nowrap;
         }
+    }
+}
+
+/* Search results, filters and search bar */
+@layer components {
+    .input-group > .input-group-text:first-child {
+        @apply rounded-l-md rounded-r-none border-l border-r-0;
+    }
+
+    .input-group > .input-group-text:first-child + .form-control {
+        @apply rounded-l-none;
+    }
+
+    .input-group > .btn-search {
+        @apply rounded-l-none;
+    }
+
+    .thesis-card {
+        @apply border-b border-slate-200;
+    }
+
+    .category-badge {
+        @apply inline-block rounded-full bg-brand-maroon/10 px-3 py-0.5 text-xs font-semibold text-brand-maroon;
+    }
+
+    .thesis-title {
+        @apply text-base font-bold leading-snug text-slate-900 sm:text-lg;
+    }
+
+    .thesis-title a:hover {
+        @apply text-brand-maroon;
+    }
+
+    @media (max-width: 767px) {
+        #filterContainer {
+            display: none;
+        }
+
+        #filterContainer.show {
+            display: block;
+        }
+    }
+
+    .form-floating {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+    .fixed-button {
+        @apply max-sm:bottom-3 max-sm:right-3 max-sm:px-3 max-sm:py-1.5 max-sm:text-xs;
+    }
+}
+
+/* Admin and super admin shell */
+@layer components {
+    .sidebar .logo-header {
+        @apply bg-brand-maroon;
+    }
+
+    .sidebar .logo-header .btn-toggle {
+        @apply text-white hover:bg-white/10;
+    }
+
+    .sidebar_minimize .sidebar .logo-header {
+        @apply justify-center px-2;
+    }
+
+    .sidebar_minimize .sidebar .logo {
+        @apply hidden;
+    }
+
+    .navbar-header .sidebar-open {
+        @apply mr-auto lg:hidden;
+    }
+
+    .sidebar .sidebar-close {
+        @apply lg:hidden;
+    }
+
+    .sidebar .toggle-sidebar {
+        @apply max-lg:hidden;
+    }
+
+    @media (max-width: 991px) {
+        .nav_open .main-panel::before {
+            content: "";
+            @apply fixed inset-0 z-[45] bg-slate-950/50;
+        }
+
+        .nav_open .main-header {
+            backdrop-filter: none;
+            z-index: auto;
+        }
+    }
+
+    .main-panel .footer {
+        @apply mt-0 border-t border-slate-200 bg-white bg-none px-4 py-4 text-center text-sm text-slate-500 sm:px-8;
+    }
+
+    .main-panel .row .card {
+        @apply mb-4;
+    }
+
+    .page-inner > .d-flex.justify-content-between {
+        @apply flex-wrap gap-2;
+    }
+
+    .btn-group {
+        @apply relative inline-flex;
+    }
+
+    .table-responsive .table td {
+        max-width: 22rem;
+        vertical-align: top;
+    }
+
+    .table-responsive .table td:nth-child(n + 3) {
+        min-width: 10rem;
+    }
+}
+
+/* Bootstrap class names still used by the views */
+@layer utilities {
+    .d-inline { display: inline; }
+    .d-inline-flex { display: inline-flex; }
+    .fs-4 { font-size: 1.5rem; }
+    .g-3 { row-gap: 1rem; }
+    .rounded-3 { border-radius: 0.5rem; }
+    .text-uppercase { text-transform: uppercase; }
+    .text-decoration-none { text-decoration: none; }
+    .text-secondary { color: #475569; }
+    .text-dark { color: #0f172a; }
+    .bg-light { background-color: #f8fafc; }
+    .border-top { border-top-width: 1px; }
+    .font-weight-bold { font-weight: 700; }
+
+    @media (min-width: 576px) {
+        .text-sm-center { text-align: center; }
+    }
+
+    @media (min-width: 768px) {
+        .d-md-none { display: none; }
+        .d-md-block { display: block; }
+    }
+
+    @media (min-width: 1024px) {
+        .text-lg-start { text-align: left; }
+        .align-items-lg-center { align-items: center; }
+    }
+}
+
+@layer utilities {
+    /* Tailwind's "collapse" utility means visibility: collapse, which hid opened menus */
+    .collapse {
+        visibility: visible;
+    }
+
+    .page-inner .d-flex.flex-col {
+        align-items: flex-end;
+        gap: 0.5rem;
+    }
+
+    @media (min-width: 768px) {
+        header.d-md-block {
+            display: flex;
+            min-height: 180px;
+        }
+    }
+}
+
+@layer utilities {
+    @media (min-width: 1024px) {
+        .flex-lg-row { flex-direction: row; }
     }
 }

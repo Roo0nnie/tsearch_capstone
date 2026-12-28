@@ -1,9 +1,8 @@
 @extends('layouts.admin')
 
+@section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-@section('content')
     <div>
         @if (session('success'))
             <script>
@@ -396,7 +395,6 @@
                 </div>
             </div>
         </div>
-    </div>
     </div>
 
     <script>

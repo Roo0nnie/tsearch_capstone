@@ -187,7 +187,6 @@
             </div>
         </div>
     </div>
-    </div>
     <script>
         function calculateAge() {
             const birthdayInput = document.getElementById('birthday');

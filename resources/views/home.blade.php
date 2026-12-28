@@ -9,6 +9,12 @@
 @endsection
 
 @section('content')
+<script>
+    function closeAlert() {
+        var alert = document.getElementById('success-alert');
+        alert.style.display = 'none';
+    }
+</script>
     @if (session('success'))
         <div id="success-alert" class="alert alert-success mt-2" role="alert">
             <div class="d-flex justify-content-between align-items-center">
@@ -32,10 +38,3 @@
 @section('footer')
     @include('footer')
 @endsection
-
-<script>
-    function closeAlert() {
-        var alert = document.getElementById('success-alert');
-        alert.style.display = 'none';
-    }
-</script>

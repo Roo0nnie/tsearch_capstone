@@ -9,13 +9,6 @@
 @endsection
 
 @section('content')
-    @include('main_layouts.main', ['imrads' => $imrads])
-@endsection
-
-@section('footer')
-    @include('footer')
-@endsection
-
 <script>
     document.addEventListener('contextmenu', function(e) {
         e.preventDefault();
@@ -36,3 +29,9 @@
         }
     });
 </script>
+    @include('main_layouts.main', ['imrads' => $imrads])
+@endsection
+
+@section('footer')
+    @include('footer')
+@endsection

@@ -8,16 +8,13 @@
             </a>
 
             <div class="nav-toggle">
-                <button class="btn btn-toggle toggle-sidebar">
+                <button type="button" class="btn btn-toggle toggle-sidebar" aria-label="Collapse sidebar">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <button class="btn btn-toggle sidenav-toggler">
-                    <i class="fa-solid fa-angle-left"></i>
+                <button type="button" class="btn btn-toggle topbar-toggler sidebar-close" aria-label="Close menu">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <button class="topbar-toggler more">
-                <i class="fa-solid fa-ellipsis-vertical"></i>
-            </button>
         </div>
         <!-- End Logo Header -->
     </div>
