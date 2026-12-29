@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SetDeleteDate;
+
 use App\Models\User;
 use App\Models\Admin;
 use App\Models\Faculty;
@@ -185,8 +187,7 @@ class UserController extends Controller
             'type'       => $user->type,
             'deleted_time' => now(),
             'delete_by' => auth()->user()->user_code,
-            // 'permanent_delete' => now()->addDays(30),
-            'permanent_delete' => now()->addSeconds(10),
+            'permanent_delete' => now()->addDays((int) (SetDeleteDate::first()?->delete_date ?? 25)),
         ]);
 
         $user->delete();

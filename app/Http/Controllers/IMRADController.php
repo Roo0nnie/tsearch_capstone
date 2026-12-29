@@ -635,7 +635,7 @@ class IMRADController extends Controller
     $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
     $extension = $file->getClientOriginalExtension();
     $filename = $originalName . '_' . time() . '.' . $extension;
-    $destinationPath = public_path('assets/pdf/');
+    $destinationPath = Imrad::pdfDirectory();
 
     if (!is_dir($destinationPath)) {
         mkdir($destinationPath, 0755, true);
@@ -713,19 +713,14 @@ class IMRADController extends Controller
         $pdfPath = $imrad->pdf_file;
         if ($request->hasFile('pdf_file')) {
             $file = $request->file('pdf_file');
-            $filename = $file->getClientOriginalName();
-            $destinationPath = storage_path('app\public\pdf');
+            $filename = time() . '_' . pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME) . '.pdf';
+            $file->move(Imrad::pdfDirectory(), $filename);
 
-            if (file_exists($destinationPath . '/' . $filename)) {
-                $pdfPath = $file->storeAs($pdfPath);
-            } else {
-
-                if ($pdfPath && file_exists(storage_path('app/' . $pdfPath))) {
-                    unlink(storage_path('app/' . $pdfPath));
-                }
-
-                $pdfPath = $file->storeAs('public/pdf', $filename);
+            if ($pdfPath && is_file(Imrad::pdfDirectory() . $pdfPath)) {
+                unlink(Imrad::pdfDirectory() . $pdfPath);
             }
+
+            $pdfPath = $filename;
         }
 
         $imrad->update([
@@ -768,7 +763,7 @@ class IMRADController extends Controller
     // {
 
     //     $pdf_file = $temp->pdf_file;
-    //     $destinationPath = public_path('assets/pdf/');
+    //     $destinationPath = Imrad::pdfDirectory();
     //     $filePath = $destinationPath . $pdf_file;
 
     //     if ($pdf_file) {
@@ -842,7 +837,7 @@ class IMRADController extends Controller
         $extension = $file->getClientOriginalExtension();
         $filename = $originalName . '_' . $temp->id . '.' . $extension;
 
-        $destinationPath = public_path('assets/pdf/');
+        $destinationPath = Imrad::pdfDirectory();
         $file->move($destinationPath, $filename);
         $filePath = $destinationPath . $filename;
 
@@ -923,7 +918,7 @@ class IMRADController extends Controller
     {
 
         $pdf_file = $temp->pdf_file;
-        $destinationPath = public_path('assets/pdf/');
+        $destinationPath = Imrad::pdfDirectory();
         $filePath = $destinationPath . $pdf_file;
 
         if ($pdf_file) {
@@ -1392,7 +1387,7 @@ class IMRADController extends Controller
 
         try {
             TempFile::whereIn('id', $ids)->each(function ($file) {
-                $filePath = public_path('assets/pdf/' . $file->pdf_file);
+                $filePath = Imrad::pdfDirectory() . $file->pdf_file;
                 if (file_exists($filePath)) {
                     @unlink($filePath);
                 }

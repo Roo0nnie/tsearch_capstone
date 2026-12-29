@@ -112,7 +112,7 @@
 
                                     <ul class="dropdown-menu">
                                         <li> <a class="dropdown-item"
-                                                href="{{ route('guest.account.profile', ['user_code' => encrypt(Auth::user()->user_code)]) }}">
+                                                href="{{ route(match (Auth::getDefaultDriver()) { 'user' => 'home.profile', 'faculty' => 'faculty.profile', default => 'guest.account.profile' }, ['user_code' => encrypt(Auth::user()->user_code)]) }}">
                                                 <i class="fa-solid fa-user me-2"></i>{{ __('Profile') }}
                                             </a></li>
                                         <li><a class="dropdown-item" href="{{ route('guest.account.logout') }}"

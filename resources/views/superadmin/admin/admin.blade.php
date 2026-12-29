@@ -160,4 +160,5 @@
             });
         });
     </script>
+    @includeWhen(isset($invalidadmins), 'superadmin.admin.invalid_list')
 @endsection

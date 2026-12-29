@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SetDeleteDate;
+
 use App\Models\Faculty;
 use App\Models\DeletedUsers;
 use App\Models\Rating;
@@ -114,8 +116,7 @@ class FacultyController extends Controller
             'type'       => $faculty->type,
             'deleted_time' => now(),
             'delete_by' => auth()->user()->user_code,
-            // 'permanent_delete' => now()->addDays(30),
-            'permanent_delete' => now()->addSeconds(10),
+            'permanent_delete' => now()->addDays((int) (SetDeleteDate::first()?->delete_date ?? 25)),
         ]);
 
         $faculty->delete();

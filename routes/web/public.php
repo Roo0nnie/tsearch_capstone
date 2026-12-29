@@ -90,5 +90,5 @@ Route::get('password/reset/{token}', [UserResetController::class, 'showResetForm
 Route::post('/password/reset', [UserResetController::class, 'reset'])->name('password.update');
 
 // count users donwload
-Route::post('/update-downloads/{imradID}', [ImradMetricController::class, 'updateDownloads'])->name('update.downloads');
-Route::post('/update-views/{imradID}', [ImradMetricController::class, 'updateViews'])->name('update.views');
+Route::post('/update-downloads/{imradID}', [ImradMetricController::class, 'updateDownloads'])->middleware('throttle:30,1,counters')->name('update.downloads');
+Route::post('/update-views/{imradID}', [ImradMetricController::class, 'updateViews'])->middleware('throttle:30,1,counters')->name('update.views');

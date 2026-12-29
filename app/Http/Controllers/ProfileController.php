@@ -81,6 +81,11 @@ class ProfileController extends Controller
         $user = $this->ownAccount($request, $user_code);
 
         $request->validate([
+            'currpass' => ['required', function ($attribute, $value, $fail) use ($user) {
+                if (!Hash::check($value, $user->password)) {
+                    $fail('Current password is incorrect.');
+                }
+            }],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 

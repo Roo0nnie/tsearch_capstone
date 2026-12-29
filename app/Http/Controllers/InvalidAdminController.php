@@ -30,28 +30,25 @@ class InvalidAdminController extends Controller
         ]);
 
         $userCodeExists = Admin::where('user_code', $data['user_code'])
-            ->where('id', '!=', $invalidadmin->id)
             ->exists();
         if ($userCodeExists) {
             return back()->withErrors(['user_code' => 'The user code is already taken.']);
         }
 
         $emailExists = Admin::where('email', $data['email'])
-            ->where('id', '!=', $invalidadmin->id)
             ->exists();
         if ($emailExists) {
             return back()->withErrors(['email' => 'The email is already taken.']);
         }
 
-        $phone = $data['phone'];
+        $phone = $data['phone'] ?? null;
         $phoneExists = $phone !== null && Admin::where('phone', $phone)
-            ->where('id', '!=', $invalidadmin->id)
             ->exists();
         if ($phoneExists) {
             return back()->withErrors(['phone' => 'The phone number is already taken.']);
         }
 
-        $invalidadmin->update($data);
+        $invalidadmin->update($data + ['birthday' => $data['bday']]);
 
         $bdayFormatted = \Carbon\Carbon::createFromFormat('Y-m-d', $data['bday'])->format('Y-m-d');
 
@@ -59,7 +56,7 @@ class InvalidAdminController extends Controller
             'name' => $data['name'],
             'user_code' => $data['user_code'],
             'email' => $data['email'],
-            'phone' => $data['phone'],
+            'phone' => $phone,
             'birthday' => $bdayFormatted,
             'password' => Hash::make($bdayFormatted),
             'type' => $data['type'],
@@ -80,12 +77,10 @@ class InvalidAdminController extends Controller
 
 
     // =================== If execute, admin can delete a user ==========================
-    public function destroy(Admin $admin)
+    public function destroy(InvalidAdmin $invalidadmin)
     {
+        $invalidadmin->delete();
 
-        $admin->delete();
-
-       return redirect()->back()->with('success', 'Admin has been deleted successfully.');
-
+        return redirect()->back()->with('success', 'Imported row discarded.');
     }
 }

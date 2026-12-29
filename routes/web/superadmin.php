@@ -97,7 +97,7 @@ Route::group(['middleware' => ['auth:superadmin', \App\Http\Middleware\SuperAdmi
     Route::put('super_admin/admininvalid/update/{invalidadmin}', [InvalidAdminController::class, 'update'])->name('super_admin.invalidadmin.update');
     Route::delete('super_admin/admininvalid/delete/{invalidadmin}', [InvalidAdminController::class, 'destroy'])->name('super_admin.invalidadmin.delete');
 
-    Route::delete('superadmin/trash-destroy/{admin}', [InvalidAdminController::class, 'destroy'])->name('superadmin.admin.destroy');
+    Route::delete('superadmin/trash-destroy/{admin}', [TrashBinController::class, 'destroyadmin'])->name('superadmin.admin.destroy');
 
     // ======================= Super Admin Dashboard Route ================================
     Route::get('superadmin/getDataUserStatistics', [ReportController::class, 'supergetDataUserStatistics'])->name('superadmin.getDataUserStatistics');

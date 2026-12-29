@@ -6,8 +6,6 @@ use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\Middleware\UpdateSessionWithUserCode;
 use App\Http\Middleware\CheckIfUserLoggedIn;
 use App\Http\Middleware\SessionTimeout;
-use App\Http\Middleware\SuperAdminVerified;
-use App\Http\Middleware\AdminVerified;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRole;
 
@@ -19,10 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
 
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->use([
+        // Appended to the web group, after the session has started.
+        $middleware->web(append: [
             UpdateSessionWithUserCode::class,
-            SuperAdminVerified::class,
-            AdminVerified::class,
+            \App\Http\Middleware\RequirePasswordChange::class,
         ]);
 
         // Signed-out visitors go to the login page that matches the area they asked for.

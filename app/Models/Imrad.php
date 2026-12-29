@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class imrad extends Model
 {
+    public static function pdfDirectory(): string
+    {
+        return storage_path('app/pdf/');
+    }
+
     use HasFactory;
 
     protected $table = 'imrads';

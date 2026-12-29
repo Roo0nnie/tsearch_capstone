@@ -163,7 +163,7 @@ class TrashBinController extends Controller
     {
         $pdf_file = $archive->pdf_file;
 
-        $destinationPath = public_path('assets/pdf/');
+        $destinationPath = Imrad::pdfDirectory();
         $filePath = $destinationPath . $pdf_file;
 
         if (file_exists($filePath)) {
@@ -188,6 +188,13 @@ class TrashBinController extends Controller
 
     }
 
+    public function destroyadmin(Admin $admin)
+    {
+        $admin->delete();
+
+        return redirect()->back()->with('success', 'Admin has been deleted successfully.');
+    }
+
     public function recoveradmin(Admin $admin) {
 
         $admin->update([
@@ -210,7 +217,7 @@ class TrashBinController extends Controller
             $deletedFiles = Imrad::whereIn('id', $ids)->get();
 
             foreach ($deletedFiles as $file) {
-                $filePath = public_path('assets/pdf/' . $file->pdf_file);
+                $filePath = Imrad::pdfDirectory() . $file->pdf_file;
                 if (file_exists($filePath)) {
                     @unlink($filePath);
                 }

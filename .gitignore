@@ -25,6 +25,7 @@ Homestead.yaml
 # User-uploaded content (thesis PDFs, profile photos, attachments)
 /public/assets/pdf/*
 !/public/assets/pdf/.gitkeep
+/storage/app/pdf/
 /public/assets/img/admin_profile/*
 !/public/assets/img/admin_profile/default.png
 /public/assets/img/superadmin_profile/*

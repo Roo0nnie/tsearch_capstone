@@ -34,9 +34,9 @@ class AdminAuthController extends Controller
 
     public function view()
     {
-        // $invalidadmins = InvalidAdmin::all();
+        $invalidadmins = InvalidAdmin::all();
         $admins = Admin::all();
-        return view('superadmin.admin.admin', compact('admins'));
+        return view('superadmin.admin.admin', compact('admins', 'invalidadmins'));
     }
 
     public function searchAdmin(Request $request)
