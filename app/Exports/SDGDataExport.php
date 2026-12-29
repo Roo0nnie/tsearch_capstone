@@ -10,7 +10,7 @@ use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Font;
 
-class SGDDataExport implements FromArray, WithHeadings, WithStyles, WithColumnWidths
+class SDGDataExport implements FromArray, WithHeadings, WithStyles, WithColumnWidths
 {
     /**
     * @return \Illuminate\Support\Collection
