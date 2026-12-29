@@ -35,9 +35,14 @@ class AutoArchiveFile extends Command
     public function handle()
     {
         \Log::info('AutoArchiveFile executed at: ' . now());
-        $archive_year = ArchiveDate::first();
+        $years = (int) ArchiveDate::first()?->archive_date;
 
-        $cutOffDate = Carbon::now()->subYear($archive_year);
+        if ($years < 1) {
+            $this->info('No archive period set.');
+            return;
+        }
+
+        $cutOffDate = Carbon::now()->subYears($years);
 
         $ArchiveFile = Imrad::where('created_at', '<', $cutOffDate)->get();
 

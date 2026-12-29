@@ -440,7 +440,7 @@ public function callbackGoogle(Request $request) {
                     'action' => 'deleted',
                     'deleted_time' => now(),
                     'delete_by' => auth()->user()->name,
-                    'permanent_delete' => now()->addDays($deleted_date->delete_date),
+                    'permanent_delete' => now()->addDays((int) $deleted_date->delete_date),
                 ]);
             }
 

@@ -756,7 +756,7 @@ class IMRADController extends Controller
             'action' => 'deleted',
             'deleted_time' => now(),
             'delete_by' => auth()->user()->name,
-            'permanent_delete' => now()->addSeconds($deleted_date->delete_date),
+            'permanent_delete' => now()->addDays((int) $deleted_date->delete_date),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -1326,7 +1326,7 @@ class IMRADController extends Controller
                 'action' => 'deleted',
                 'deleted_time' => now(),
                 'delete_by' => auth()->user()->name,
-                'permanent_delete' => now()->addDays($deleted_date->delete_date),
+                'permanent_delete' => now()->addDays((int) $deleted_date->delete_date),
             ]);
         }
 
