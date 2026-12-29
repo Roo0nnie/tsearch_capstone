@@ -6,6 +6,8 @@ use App\Mail\SendEmail;
 use App\Models\Admin;
 use App\Models\GuestAccount;
 use App\Notifications\ConfirmGuestEmail;
+use App\Notifications\CustomResetPassword;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -119,6 +121,41 @@ class PublicFormsTest extends TestCase
             ->assertSessionHasErrors('email');
 
         $this->assertDatabaseCount('guest_account', 0);
+    }
+
+    public function test_a_guest_can_reset_a_forgotten_password(): void
+    {
+        Notification::fake();
+        $this->post(route('guest.account.register.submit'), $this->registration('new@sorsu.edu.ph'));
+        $account = GuestAccount::firstOrFail();
+
+        $this->post(route('password.email'), ['email' => $account->email])->assertSessionHas('status');
+
+        $token = '';
+        Notification::assertSentTo($account, CustomResetPassword::class, function ($mail) use (&$token) {
+            $token = $mail->token;
+
+            return true;
+        });
+
+        $this->post(route('password.update'), [
+            'token' => $token, 'email' => $account->email, 'user_code' => $account->user_code,
+            'password' => 'another-secret', 'password_confirmation' => 'another-secret',
+        ])->assertRedirect(route('guest.account.home'));
+
+        $this->assertTrue(Hash::check('another-secret', $account->fresh()->password));
+        $this->assertFalse($account->fresh()->awaiting_email_confirmation);
+        $this->assertAuthenticated('guest_account');
+    }
+
+    public function test_a_blocked_guest_gets_no_reset_link(): void
+    {
+        Notification::fake();
+        $account = GuestAccount::create(['name' => 'B', 'email' => 'b@sorsu.edu.ph', 'account_status' => 'blocked']);
+
+        $this->post(route('password.email'), ['email' => $account->email])->assertSessionHasErrors('email');
+
+        Notification::assertNothingSent();
     }
 
     public function test_demo_accounts_are_not_seeded_on_a_live_server(): void

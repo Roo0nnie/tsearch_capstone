@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class UserResetController extends Controller
 {
@@ -40,7 +41,7 @@ class UserResetController extends Controller
         } elseif (str_starts_with($request->user_code, '19')) {
             $user_type = 'admins';
             $guard = 'admin';
-        } elseif (str_ends_with($request->user_code, '@gmail.com')) {
+        } elseif (str_starts_with($request->user_code, '09')) {
             $user_type = 'guest_account';
             $guard = 'guest_account';
         } else {
@@ -54,12 +55,24 @@ class UserResetController extends Controller
             return back()->withErrors(['email' => 'User not found or email does not match.'])->withInput();
         }
 
+        if ($guard === 'guest_account' && ($user->action === 'deleted' || $user->account_status === 'blocked')) {
+            return back()->withErrors(['email' => 'This account can no longer sign in.'])->withInput();
+        }
+
         $status = Password::broker($user_type)->reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, $password) use ($guard) {
                 $user->forceFill([
                     'password' => Hash::make($password),
-                ])->save();
+                    'remember_token' => Str::random(60),
+                ]);
+
+                if ($guard === 'guest_account') {
+                    // the reset link proves they own the address
+                    $user->awaiting_email_confirmation = false;
+                }
+
+                $user->save();
 
                 Auth::guard($guard)->login($user);
             }

@@ -85,9 +85,9 @@ Route::get('superadmin/reset/verification', [UserLoginController::class,'resendS
 
 
 Route::get('password/reset', [UserForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-Route::post('password/email', [UserForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::post('password/email', [UserForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:3,1,password-email')->name('password.email');
 Route::get('password/reset/{token}', [UserResetController::class, 'showResetForm'])->name('password.reset');
-Route::post('/password/reset', [UserResetController::class, 'reset'])->name('password.update');
+Route::post('/password/reset', [UserResetController::class, 'reset'])->middleware('throttle:5,1,password-reset')->name('password.update');
 
 // count users donwload
 Route::post('/update-downloads/{imradID}', [ImradMetricController::class, 'updateDownloads'])->middleware('throttle:30,1,counters')->name('update.downloads');
