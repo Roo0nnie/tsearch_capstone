@@ -134,14 +134,16 @@ class GuestAccountController extends Controller
     protected function validator(array $data)
     {
 
+        $domain = config('auth.registration_email_domain');
+
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:guest_account'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:guest_account',
+                'regex:/@' . preg_quote(config('auth.registration_email_domain'), '/') . '$/i'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'type' => ['required', 'string'],
-            'status' => ['required', 'string'],
-        ]);
+        ], ['email.regex' => "Please register with your @$domain email address."]);
     }
+
     public function createfromadmin() {
         return view('admin.admin_page.guest_account.guestAccountCreate');
     }
@@ -189,8 +191,9 @@ class GuestAccountController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-            'type' => $data['type'],
-            'status' => $data['status'],
+            // never taken from the request; an admin can change the type afterwards
+            'type' => 'student',
+            'status' => 'Active',
         ]);
 
         $user->user_code = $this->generateUserCode();

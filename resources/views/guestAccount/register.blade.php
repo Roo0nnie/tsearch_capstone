@@ -71,8 +71,6 @@
                                 </div>
                             </div>
 
-                            <input id="type" type="text" class="form-control @error('type') is-invalid @enderror"
-                                name="type" value="guest" required autocomplete="type" autofocus>
 
                             <div class="row mb-0">
                                 <div class="col-md-6 offset-md-4">

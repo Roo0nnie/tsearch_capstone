@@ -46,7 +46,7 @@ Route::post('guest/account/logout', [GuestAccountController::class, 'logout'])->
 Route::get('/guest/auth/google', [GuestAccountController::class, 'googleLogin'])->name('guest.auth.google');
 Route::get('guest/auth/google/call-back', [GuestAccountController::class, 'callbackGoogle'])->name('guest.auth.call-back');
 
-Route::post('guest/send/email', [SendEmailController::class,'sendEmail'])->name('guest.send.email');
+Route::post('guest/send/email', [SendEmailController::class,'sendEmail'])->middleware('throttle:3,1,contact')->name('guest.send.email');
 
 
 Route::middleware(['auth:guest_account', 'role:guest'])->group(function () {
@@ -60,7 +60,7 @@ Route::middleware(['auth:guest_account', 'role:guest'])->group(function () {
 
     Route::get('guest/account/home', [HomeController::class, 'index'])->name('guest.account.home');
     Route::get('guest/account/home/filter', [HomeController::class, 'filter'])->name('guest.account.home.filter');
-    Route::post('guest/account/send/email', [SendEmailController::class,'sendEmail'])->name('guest.account.send.email');
+    Route::post('guest/account/send/email', [SendEmailController::class,'sendEmail'])->middleware('throttle:3,1,contact')->name('guest.account.send.email');
 
     // Unsave and save file
     Route::post('guest/account/home/{imrad}', [MyLibraryController::class, 'save'])->name('guest.account.home.save.imrad');

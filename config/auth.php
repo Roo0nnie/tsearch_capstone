@@ -2,6 +2,9 @@
 
 return [
 
+    // Only addresses on this domain can create an account through the registration form.
+    'registration_email_domain' => env('REGISTRATION_EMAIL_DOMAIN', 'sorsu.edu.ph'),
+
     'defaults' => [
         'guard' => env('AUTH_GUARD', 'web'),
         'passwords' => 'users',

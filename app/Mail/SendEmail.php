@@ -61,6 +61,7 @@ class SendEmail extends Mailable
      public function build() {
         return $this->view('emails.sendEmail')
                     ->with('data', $this->data)
+                    ->replyTo($this->data['user_email'])
                     ->subject('Message from Guest');
      }
 }
