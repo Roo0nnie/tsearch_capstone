@@ -37,7 +37,7 @@ use App\Http\Controllers\UserAuth\UserResetController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserExportController;
 Route::get('guest/account/login', [GuestAccountController::class, 'showLoginForm'])->name('guest.account.login');
-Route::post('guest/account/login', [GuestAccountController::class, 'login'])->name('guest.account.login.submit');
+Route::post('guest/account/login', [GuestAccountController::class, 'login'])->middleware('throttle:5,1')->name('guest.account.login.submit');
 Route::get('guest/account/register', [GuestAccountController::class, 'showRegistrationForm'])->name('guest.account.register');
 Route::post('guest/account/register', [GuestAccountController::class, 'register'])->name('guest.account.register.submit');
 Route::post('guest/account/logout', [GuestAccountController::class, 'logout'])->name('guest.account.logout');

@@ -87,8 +87,10 @@
                                                                     <div class="btn-group text-sm-center" role="group"
                                                                         aria-label="Basic mixed styles example">
 
-                                                                        <a href="{{ route('superadmin.admin.recover', ['admin' => $admin]) }}"
-                                                                            class="btn-primary btn">Recover</a>
+                                                                        <form method="POST" action="{{ route('superadmin.admin.recover', ['admin' => $admin]) }}">
+                                                                            @csrf
+                                                                            <button type="submit" class="btn-primary btn">Recover</button>
+                                                                        </form>
 
                                                                         <button
                                                                             class="btn btn-outline-secondary dropdown-toggle"

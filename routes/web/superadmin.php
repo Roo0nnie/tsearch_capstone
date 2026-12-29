@@ -42,7 +42,7 @@ Route::group(['middleware' => ['auth:superadmin', \App\Http\Middleware\SuperAdmi
     Route::post('superadmin/logout', [SuperAdminController::class, 'logout'])->name('superadmin.logout');
 
     Route::get('superadmin/trash-bin', [TrashBinController::class, 'trashview'])->name('superadmin.trash-bin');
-    Route::get('superadmin/trash-bin/{admin}', [TrashBinController::class, 'recoveradmin'])->name('superadmin.admin.recover');
+    Route::post('superadmin/trash-bin/{admin}', [TrashBinController::class, 'recoveradmin'])->name('superadmin.admin.recover');
 
     Route::get('superadmin/profile/{superadmin}', [ProfileController::class, 'superadminProfile'])->name('superadmin.profile');
     Route::put('superadmin/profile/update/{superadmin}', [ProfileController::class, 'superadminProfileupdate'])->name('superadmin.profile.update');
@@ -86,6 +86,7 @@ Route::group(['middleware' => ['auth:superadmin', \App\Http\Middleware\SuperAdmi
     Route::get('superadmin/admin/view/{admin}', [AdminAuthController::class, 'userview'])->name('superadmin.admin.view');
 
     Route::post('super_admin/admin/import', [AdminAuthController::class, 'excelstore'])->name('super_admin.admin.import.store');
+    Route::post('/admin/admin', [AdminAuthController::class, 'store'])->name('admin.admin.store');
     Route::get('super_admin/admin/create', [AdminAuthController::class, 'create'])->name('super_admin.admin.create');
     Route::get('super_admin/admin/edit/{admin}', [AdminAuthController::class, 'edit'])->name('super_admin.admin.edit');
     Route::put('super_admin/admin/update/{admin}', [AdminAuthController::class, 'update'])->name('super_admin.admin.update');

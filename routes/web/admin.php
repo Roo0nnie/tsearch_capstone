@@ -40,7 +40,6 @@ use App\Http\Controllers\UserExportController;
 Route::get('admin/login', [AdminLoginController::class, 'showLoginForm'])->name('admin.login');
 Route::post('admin/logout', [AdminLoginController::class, 'logout'])->name('admin.logout');
 Route::get('admin/register', [RegisterController::class, 'showRegistrationForm'])->name('admin.register');
-Route::post('/admin/admin', [AdminAuthController::class, 'store'])->name('admin.admin.store');
 
 Route::get('admin/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('admin.password.request');
 Route::post('admin/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('admin.password.email');
@@ -224,7 +223,7 @@ Route::group(['middleware' => ['auth:admin', \App\Http\Middleware\AdminVerified:
     Route::post('/admin/temp/search', [IMRADController::class, 'searchTemp'])->name('admin.temp.search');
     Route::post('/admin/archive/search', [IMRADController::class, 'searchArchive'])->name('admin.archive.search');
 
-    Route::get('/admin/archive/{imrad}', [IMRADController::class, 'archive'])->name('admin.imrad.archive');
+    Route::put('/admin/archive/{imrad}', [IMRADController::class, 'archive'])->name('admin.imrad.archive');
 
     Route::post('/admin/imrad/create', [IMRADController::class, 'pdfscan'])->name('admin.imrad.create');
     Route::get('/admin/imrad/manual/add', [IMRADController::class, 'manual_add'])->name('admin.imrad.manual.add');
