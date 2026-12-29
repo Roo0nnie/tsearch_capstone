@@ -39,7 +39,7 @@
             </div>
             <form method="POST" enctype="multipart/form-data" id="profileForm"
                 action="
-                    {{ route('guest.account.update', ['user_code' => encrypt($user->user_code)]) }}
+                    {{ route(match (Auth::getDefaultDriver()) { 'user' => 'home.update', 'faculty' => 'faculty.update', default => 'guest.account.update' }, ['user_code' => encrypt($user->user_code)]) }}
                     ">
                 @csrf
 

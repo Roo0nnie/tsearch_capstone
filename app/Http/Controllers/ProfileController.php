@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use App\Models\Admin;
 use App\Models\SuperAdmin;
 use App\Services\Auth\AccountLookup;
@@ -11,47 +15,41 @@ use App\Services\Auth\AccountLookup;
 
 class ProfileController extends Controller
 {
+    private const PICTURE_RULES = 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048';
+
     public function __construct(private AccountLookup $accountLookup)
     {
     }
 
-    public function view($user_code)
+    public function view(Request $request, $user_code)
     {
-        $user_code = decrypt($user_code);
-
-        $user = $this->accountLookup->findByCode($user_code);
-
-        if (!$user) {
-            return back();
-        }
+        $user = $this->ownAccount($request, $user_code);
 
         return view('profile.profile', compact('user'));
     }
 
     public function update($user_code, Request $request)
     {
+        $user = $this->ownAccount($request, $user_code);
+        $profileDirectory = $this->accountLookup->profileDirectoryForCode((string) $user->user_code);
 
-        $user_code = decrypt($user_code);
-        $model = $this->accountLookup->modelForCode($user_code);
-        $profileDirectory = $this->accountLookup->profileDirectoryForCode($user_code);
-
-        if (!$model || !$profileDirectory) {
+        if (!$profileDirectory) {
             return back()->withErrors(['error' => 'Invalid user_code']);
         }
 
-        $user = $model::where('user_code', $user_code)->firstOrFail();
-        $modelInstance = new $model();
+        $table = $user->getTable();
 
+        // user_code is deliberately not accepted: it identifies the account and is never self-service.
         $rules = [
-            'user_code' => 'required|string|max:255|unique:' . $modelInstance->getTable() . ',user_code,' . $user->id,
             'name' => 'required|string|max:255',
             'age' => 'nullable|integer|min:0',
             'gender' => 'nullable|in:male,female,other',
-            'email' => 'required|string|email|max:255|unique:' . $modelInstance->getTable() . ',email,' . $user->id,
-            'phone' => 'nullable|string|max:255|unique:' . $modelInstance->getTable() . ',phone,' . $user->id . '|regex:/^09\d{9}$/',
+            'email' => 'required|string|email|max:255|unique:' . $table . ',email,' . $user->id,
+            'phone' => 'nullable|string|max:255|unique:' . $table . ',phone,' . $user->id . '|regex:/^09\d{9}$/',
+            'profile' => self::PICTURE_RULES,
         ];
 
-        if (str_starts_with($user_code, '09')) {
+        if (str_starts_with((string) $user->user_code, '09')) {
             $rules['birthday'] = 'nullable|date|before_or_equal:' . now()->subYears(12)->format('Y-m-d');
         } else {
             $rules['birthday'] = 'required|date|before_or_equal:' . now()->subYears(12)->format('Y-m-d');
@@ -60,28 +58,18 @@ class ProfileController extends Controller
         $data = $request->validate($rules);
 
         if ($request->hasFile('profile')) {
-            $file = $request->file('profile');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time() . "_" . $data['user_code'] . "." . $extension;
-
-            foreach (glob($profileDirectory . "/*_" . $data['user_code'] . ".*") as $existingFile) {
-                if (file_exists($existingFile)) {
-                    unlink($existingFile);
-                }
-            }
-
-            $file->move($profileDirectory, $filename);
-
-            $user->profile = $filename;
+            $user->profile = $this->storePicture($request->file('profile'), $profileDirectory, (string) $user->user_code);
         }
 
-        $user->user_code = $data['user_code'];
         $user->name = $data['name'];
         $user->email = $data['email'];
-        $user->age = $data['age'] ?: null;
-        $user->gender = $data['gender'];
-        $user->phone = $data['phone'] ?: null;
-        $user->birthday = $data['birthday'] ?: null;
+        // Student and faculty tables have no age or gender columns.
+        if (Schema::hasColumn($table, 'age')) {
+            $user->age = ($data['age'] ?? null) ?: null;
+            $user->gender = $data['gender'] ?? null;
+        }
+        $user->phone = ($data['phone'] ?? null) ?: null;
+        $user->birthday = ($data['birthday'] ?? null) ?: null;
 
         $user->save();
 
@@ -90,22 +78,13 @@ class ProfileController extends Controller
 
     public function updatePassword($user_code, Request $request)
     {
+        $user = $this->ownAccount($request, $user_code);
 
         $request->validate([
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user_code = decrypt($user_code);
-
-        $model = $this->accountLookup->modelForCode($user_code);
-
-        if ($model === null) {
-            return back()->withErrors(['error' => 'Invalid user_code']);
-        }
-
-        $user = $model::where('user_code', $user_code)->firstOrFail();
         $user->password = $request['password'];
-
         $user->save();
 
         return redirect()->back()->with('success', 'Password has been changed');
@@ -113,43 +92,33 @@ class ProfileController extends Controller
 
     public function currPass($user_code, Request $request)
     {
+        $user = $this->ownAccount($request, $user_code);
 
-        $user_code = decrypt($user_code);
-
-        $model = $this->accountLookup->modelForCode($user_code);
-
-        if (!$model) {
-            return response()->json(['valid' => false, 'error' => 'Invalid user_code']);
-        }
-
-        $user = $model::where('user_code', $user_code)->first();
-
-        if (!$user || !Hash::check($request->currPass, $user->password)) {
-            return response()->json(['valid' => false]);
-        }
-
-        return response()->json(['valid' => true]);
+        return response()->json(['valid' => Hash::check((string) $request->currPass, $user->password)]);
     }
 
     // Admin profile
     public function adminProfile($admin) {
 
-        $adminId = decrypt($admin);
-        $admin = Admin::findOrFail($adminId);
+        $admin = Admin::findOrFail(decrypt($admin));
+        $this->ensureSelf($admin, 'admin');
         return view('admin.admin_profile', compact('admin'));
     }
 
     public function superadminProfile(SuperAdmin $superadmin) {
+        $this->ensureSelf($superadmin, 'superadmin');
+
         return view('superadmin.superadmin_profile', compact('superadmin'));
     }
 
     public function adminProfileUpdate(Admin $admin, Request $request)
     {
+        $this->ensureSelf($admin, 'admin');
+
 
         $model = new Admin();
 
         $data = $request->validate([
-            'user_code' => 'required|string|max:255|unique:' . $model->getTable() . ',user_code,' . $admin->id,
             'name' => 'required|string|max:255',
             'age' => 'nullable|integer|min:0',
             'gender' => 'nullable|in:male,female,other',
@@ -158,7 +127,6 @@ class ProfileController extends Controller
             'birthday' => 'nullable|date|before_or_equal:' . now()->subYears(12)->format('Y-m-d'),
         ]);
 
-        $admin->user_code = $data['user_code'];
         $admin->name = $data['name'];
         $admin->email = $data['email'];
         $admin->age = $data['age'] ?? null;
@@ -173,6 +141,8 @@ class ProfileController extends Controller
 
     public function superadminProfileUpdate(SuperAdmin $superadmin, Request $request)
     {
+        $this->ensureSelf($superadmin, 'superadmin');
+
 
         $model = new SuperAdmin();
 
@@ -189,6 +159,8 @@ class ProfileController extends Controller
     }
 
     public function adminupdatePassword(Admin $admin, Request $request) {
+        $this->ensureSelf($admin, 'admin');
+
 
         $request->validate([
             'password' => [
@@ -213,6 +185,8 @@ class ProfileController extends Controller
     }
 
     public function superadminupdatePassword(SuperAdmin $superadmin, Request $request) {
+        $this->ensureSelf($superadmin, 'superadmin');
+
 
         $request->validate([
             'password' => [
@@ -238,23 +212,13 @@ class ProfileController extends Controller
     }
 
     public function profilePicture(Admin $admin,Request $request) {
+        $this->ensureSelf($admin, 'admin');
+
+
+        $request->validate(['profile' => self::PICTURE_RULES]);
 
         if ($request->hasFile('profile')) {
-            $file = $request->file('profile');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time() . "_" . $admin->user_code . "." . $extension;
-
-            $profileDirectory = public_path('assets/img/admin_profile');
-
-            foreach (glob($profileDirectory . "/*_" . $admin->user_code . ".*") as $existingFile) {
-                if (file_exists($existingFile)) {
-                    unlink($existingFile);
-                }
-            }
-
-            $file->move($profileDirectory, $filename);
-
-            $admin->profile = $filename;
+            $admin->profile = $this->storePicture($request->file('profile'), public_path('assets/img/admin_profile'), (string) $admin->user_code);
         }
 
         $admin->save();
@@ -263,27 +227,55 @@ class ProfileController extends Controller
      }
 
      public function superadminprofilePicture(SuperAdmin $superadmin, Request $request) {
+        $this->ensureSelf($superadmin, 'superadmin');
+
+
+        $request->validate(['profile' => self::PICTURE_RULES]);
 
         if ($request->hasFile('profile')) {
-            $file = $request->file('profile');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time() . "_" . $superadmin->id . "." . $extension;
-
-            $profileDirectory = public_path('assets/img/superadmin_profile');
-
-            foreach (glob($profileDirectory . "/*_" . $superadmin->id . ".*") as $existingFile) {
-                if (file_exists($existingFile)) {
-                    unlink($existingFile);
-                }
-            }
-
-            $file->move($profileDirectory, $filename);
-
-            $superadmin->profile = $filename;
+            $superadmin->profile = $this->storePicture($request->file('profile'), public_path('assets/img/superadmin_profile'), (string) $superadmin->id);
         }
 
         $superadmin->save();
 
         return back()->with('success', 'Profile Picture successfully updated.');
      }
+
+    /** The signed-in account, provided the URL refers to it. */
+    private function ownAccount(Request $request, string $encryptedCode)
+    {
+        try {
+            $code = (string) decrypt($encryptedCode);
+        } catch (DecryptException) {
+            abort(404);
+        }
+
+        $user = $request->user();
+
+        abort_unless($user && (string) $user->user_code === $code, 403);
+
+        return $user;
+    }
+
+    private function ensureSelf($account, string $guard): void
+    {
+        abort_unless($account->is(Auth::guard($guard)->user()), 403);
+    }
+
+    /** Save a validated picture under an extension taken from its contents, replacing older ones. */
+    private function storePicture(UploadedFile $file, string $directory, string $owner): string
+    {
+        $owner = preg_replace('/[^A-Za-z0-9_-]/', '', $owner);
+        $filename = time() . '_' . $owner . '.' . $file->extension();
+
+        if ($owner !== '') {
+            foreach (glob($directory . '/*_' . $owner . '.*') as $existingFile) {
+                unlink($existingFile);
+            }
+        }
+
+        $file->move($directory, $filename);
+
+        return $filename;
+    }
 }

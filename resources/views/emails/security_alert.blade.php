@@ -18,13 +18,11 @@
                 $route = 'verify.email.admin';
             } elseif (str_starts_with($user_code, '21')) {
                 $route = 'verify.email';
-            } elseif (str_starts_with($user_code, '20')) {
-                $route = 'verify.email.faculty';
             } else {
                 $route = 'verify.email.guest';
             }
         @endphp
-        <a href="{{ route($route, $user_code) }}"
+        <a href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute($route, now()->addDay(), ['user_code' => $user_code]) }}"
             style="padding: 10px 20px; background-color: #4CAF50; color: white; text-decoration: none; border-radius: 5px;">Verify
             Now</a>
     </body>

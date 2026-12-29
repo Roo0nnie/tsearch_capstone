@@ -39,11 +39,11 @@ use App\Http\Controllers\UserExportController;
 use App\Http\Controllers\DevLoginController;
 // ======================= Super Admin Verification Route ================================
 Route::get('login/superadmin/verify', [SuperAdminController::class, 'showVerifyForm'])->name('superadmin.verify');
-Route::post('login/super_admin/verify_code', [SuperAdminController::class, 'verify_code'])->name('superadmin.verify.code');
+Route::post('login/super_admin/verify_code', [SuperAdminController::class, 'verify_code'])->middleware('throttle:5,1,superadmin-code')->name('superadmin.verify.code');
 
 // ======================= Admin Verification Route ================================
 Route::get('login/admin/verify', [AdminAuthController::class, 'adminVerifyForm'])->name('admin.verify');
-Route::post('login/admin/verify_code', [AdminAuthController::class, 'adminVerifyCode'])->name('admin.verify.code');
+Route::post('login/admin/verify_code', [AdminAuthController::class, 'adminVerifyCode'])->middleware('throttle:5,1,admin-code')->name('admin.verify.code');
 
 // ======================= Landing Page Route ================================
 Route::get('/', [AdminLoginController::class, 'landingPage'])->name('landing.page');
@@ -77,11 +77,11 @@ Route::post('/login/{userType}', [UserLoginController::class, 'login'])
 Route::get('/index', [UserLoginController::class, 'alreadyLoggedIn'])->name('already.logged.in');
 
 Route::post('logout', [UserLoginController::class, 'logout'])->name('logout');
-Route::get('/verify-email/user/{user_code}', [UserLoginController::class, 'verifyEmail'])->name('verify.email');
-Route::get('/verify-email/admin/{user_code}', [AdminLoginController::class, 'verifyEmail'])->name('verify.email.admin');
-Route::get('/verify-email/guest/{user_code}', [GuestAccountController::class, 'verifyEmail'])->name('verify.email.guest');
-Route::get('admin/reset/verification', [UserLoginController::class,'resendAdminLogin'])->name('admin.resend.verification.request');
-Route::get('superadmin/reset/verification', [UserLoginController::class,'resendSuperadminLogin'])->name('superadmin.resend.verification.request');
+Route::get('/verify-email/user/{user_code}', [UserLoginController::class, 'verifyEmail'])->middleware('signed')->name('verify.email');
+Route::get('/verify-email/admin/{user_code}', [AdminLoginController::class, 'verifyEmail'])->middleware('signed')->name('verify.email.admin');
+Route::get('/verify-email/guest/{user_code}', [GuestAccountController::class, 'verifyEmail'])->middleware('signed')->name('verify.email.guest');
+Route::get('admin/reset/verification', [UserLoginController::class,'resendAdminLogin'])->middleware('throttle:3,1,admin-resend')->name('admin.resend.verification.request');
+Route::get('superadmin/reset/verification', [UserLoginController::class,'resendSuperadminLogin'])->middleware('throttle:3,1,superadmin-resend')->name('superadmin.resend.verification.request');
 
 
 Route::get('password/reset', [UserForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');

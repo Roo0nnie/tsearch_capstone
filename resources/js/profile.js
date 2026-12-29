@@ -12,7 +12,7 @@ function validateCurrentPassword() {
 
     let url;
     if (passCode.startsWith("20")) {
-        url = `/home/faculty/passwordcheck/${userCode}`;
+        url = `/faculty/passwordcheck/${userCode}`;
     } else if (passCode.startsWith("09")) {
         url = `/guest/account/passwordcheck/${userCode}`;
     } else if (passCode.startsWith("21")) {
