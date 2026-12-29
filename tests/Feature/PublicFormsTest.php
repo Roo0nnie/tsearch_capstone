@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Mail\SendEmail;
 use App\Models\Admin;
 use App\Models\GuestAccount;
+use App\Notifications\ConfirmGuestEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Laravel\Socialite\Facades\Socialite;
 use Tests\TestCase;
 
 class PublicFormsTest extends TestCase
@@ -57,6 +59,56 @@ class PublicFormsTest extends TestCase
 
         $account = GuestAccount::where('email', 'new@sorsu.edu.ph')->firstOrFail();
         $this->assertSame(['student', 'Active'], [$account->type, $account->status]);
+        Notification::assertSentTo($account, ConfirmGuestEmail::class);
+    }
+
+    public function test_a_new_account_cannot_sign_in_until_the_email_is_confirmed(): void
+    {
+        Notification::fake();
+        $this->post(route('guest.account.register.submit'), $this->registration('new@sorsu.edu.ph'));
+        $account = GuestAccount::where('email', 'new@sorsu.edu.ph')->firstOrFail();
+        $credentials = ['email' => $account->email, 'password' => 'a-good-secret'];
+
+        $this->post(route('guest.account.login.submit'), $credentials)->assertSessionHasErrors('email');
+        $this->assertGuest('guest_account');
+
+        $this->get(route('guest.account.confirm', [$account->id, sha1($account->email)]))->assertForbidden();
+        $this->get(ConfirmGuestEmail::link($account))->assertRedirect(route('guest.account.login'));
+
+        $this->post(route('guest.account.login.submit'), $credentials)->assertRedirect(route('guest.account.home'));
+        $this->assertAuthenticatedAs($account->fresh(), 'guest_account');
+    }
+
+    private function signInWithGoogle(string $email)
+    {
+        $google = (new \Laravel\Socialite\Two\User())->map(['id' => 'g-1', 'name' => 'Student', 'email' => $email]);
+        Socialite::shouldReceive('driver->user')->andReturn($google);
+
+        return $this->get('guest/auth/google/call-back');
+    }
+
+    public function test_google_sign_in_only_creates_university_accounts(): void
+    {
+        $this->signInWithGoogle('someone@gmail.com')->assertRedirect(route('guest.account.login'));
+        $this->assertDatabaseCount('guest_account', 0);
+        $this->assertGuest('guest_account');
+    }
+
+    public function test_google_sign_in_accepts_the_university_domain(): void
+    {
+        $this->signInWithGoogle('Student@SorSU.edu.ph')->assertRedirect(route('guest.account.home'));
+        $this->assertDatabaseHas('guest_account', ['email' => 'student@sorsu.edu.ph', 'awaiting_email_confirmation' => false]);
+        $this->assertAuthenticated('guest_account');
+    }
+
+    public function test_google_sign_in_discards_an_unconfirmed_password(): void
+    {
+        Notification::fake();
+        $this->post(route('guest.account.register.submit'), $this->registration('new@sorsu.edu.ph'));
+
+        $this->signInWithGoogle('new@sorsu.edu.ph')->assertRedirect(route('guest.account.home'));
+
+        $this->assertNull(GuestAccount::firstOrFail()->password);
     }
 
     public function test_registration_needs_a_university_address(): void

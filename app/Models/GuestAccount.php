@@ -36,6 +36,7 @@ class GuestAccount extends Authenticatable
         'type',
         'status',
         'account_status',
+        'awaiting_email_confirmation',
         'google_id',
         'gender',
         'age',
@@ -64,6 +65,7 @@ class GuestAccount extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'awaiting_email_confirmation' => 'boolean',
     ];
 
     public function imradfiles()

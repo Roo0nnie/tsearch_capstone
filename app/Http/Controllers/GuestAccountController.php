@@ -13,7 +13,7 @@ use App\Models\MyLibrary;
 use App\Models\Imrad;
 use App\Models\MyThesis;
 use App\Models\InvalidFaculty;
-use App\Notifications\CustomUserCode;
+use App\Notifications\ConfirmGuestEmail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +57,12 @@ class GuestAccountController extends Controller
             //if parehas, check the password. else password failed
             if (!Hash::check($request->password, $user->password)) {
                 $errors['password'] = trans('auth.failed_password');
+            } elseif ($user->action === 'deleted' || $user->account_status === 'blocked') {
+                $errors['email'] = 'This account can no longer sign in.';
+            } elseif ($user->awaiting_email_confirmation) {
+                $errors['email'] = $this->sendConfirmation($user)
+                    ? 'Confirm your email address first. We have sent you a new link.'
+                    : 'Confirm your email address first. We could not send a new link, please try again later.';
             } else {
 
                 if (Auth::guard('guest_account')->attempt(['email' => $request->email, 'password' => $request->password])) {
@@ -118,17 +124,38 @@ class GuestAccountController extends Controller
         $this->validator($request->all())->validate();
 
         $user = $this->create($request->all());
-        $token = app('auth.password.broker')->createToken($user);
 
-        try {
-            Notification::send($user, new CustomUserCode($token, $user->user_code));
-            return redirect()->route('guest.account.login')->with(['status' => 'Your User Code has been sent to your email. Check before login']);
-        } catch (\Exception $e) {
-            return back()->withErrors(['user_code' => 'Failed to send the User Code. Please try again.']);
+        if (!$this->sendConfirmation($user)) {
+            // without the email the address could never be confirmed, so let them register again
+            $user->delete();
+
+            return back()->withErrors(['email' => 'Failed to send the confirmation email. Please try again.'])->withInput();
         }
 
-        // Auth::guard('guest_account')->login($user);
-        // return redirect()->route('guest.account.home');
+        return redirect()->route('guest.account.login')
+            ->with('status', 'Check your email and click the link to finish creating your account.');
+    }
+
+    public function confirmEmail(GuestAccount $account, string $hash)
+    {
+        abort_unless(hash_equals(sha1($account->email), $hash), 403);
+
+        $account->update(['awaiting_email_confirmation' => false]);
+
+        return redirect()->route('guest.account.login')->with('status', 'Email confirmed. You can sign in now.');
+    }
+
+    private function sendConfirmation(GuestAccount $account): bool
+    {
+        try {
+            $account->notify(new ConfirmGuestEmail());
+
+            return true;
+        } catch (\Exception $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     protected function validator(array $data)
@@ -194,6 +221,7 @@ class GuestAccountController extends Controller
             // never taken from the request; an admin can change the type afterwards
             'type' => 'student',
             'status' => 'Active',
+            'awaiting_email_confirmation' => true,
         ]);
 
         $user->user_code = $this->generateUserCode();
@@ -347,82 +375,82 @@ public function googleLogin() {
 }
 
 public function callbackGoogle(Request $request) {
+    $fail = fn (string $message) => redirect()->route('guest.account.login')->with('error', $message);
 
     try {
-        $user = Socialite::driver('google')->user();
-        $guestUser = GuestAccount::where('email', $user->email)
-        ->where('action', null)
-        ->first();
-
-        if (!$guestUser) {
-            $guestDeleted = GuestAccount::where('email', $user->email)
-                                         ->where('action', 'deleted')
-                                         ->first();
-
-            if ($guestDeleted) {
-                return redirect()->back()->with('error', 'Your account has been deleted.');
-            } else {
-                try {
-                    $profileUrl = $user->getAvatar();
-                    $user_code = $this->generateUserCode();
-                    $filename = time() . "_" . $user_code . ".png";
-                    $profileDirectory = public_path('assets/img/guest_profile');
-
-                    if (!file_exists($profileDirectory)) {
-                        mkdir($profileDirectory, 0755, true);
-                    }
-
-                    $imageContent = file_get_contents($profileUrl);
-                    $image = imagecreatefromstring($imageContent);
-
-                    if ($image !== false) {
-                        $newProfilePath = $profileDirectory . '/' . $filename;
-                        imagepng($image, $newProfilePath);
-                        imagedestroy($image);
-
-                        $email = $user->getEmail();
-
-                         if (str_ends_with($email, '@bicol-u.edu.ph')) {
-                            $new_user = GuestAccount::create([
-                                'profile' => $filename,
-                                'name' => $user->getName(),
-                                'email' => $email,
-                                'google_id' => $user->getId(),
-                                'status' => 'Active',
-                                'type' => 'student',
-                                'user_code' => $user_code,
-                            ]);
-
-                        } else {
-                            return redirect()->back()->with('error', 'Make sure you are using your Sorsu email address to login.');
-                        }
-
-                        Auth::guard('guest_account')->login($new_user, true);
-                        $request->session()->regenerate();
-
-                        return redirect()->route('guest.account.home')->with('success', 'Welcome to our T-search Management System!');
-                    } else {
-                        throw new Exception('Invalid image data.');
-                    }
-                } catch (Exception $ex) {
-                    return redirect()->back()->with('error', 'Unable to process your avatar image: ' . $ex->getMessage());
-                }
-        }
-
-        } if($guestUser->account_status == 'blocked') {
-            return redirect()->back()->with('error', 'Your account has been blocked due to multiple failed login attempts.');
-        } else {
-
-            Auth::guard('guest_account')->login($guestUser, true);
-            $request->session()->regenerate();
-            $guestUser->google_id = $user->getId();
-            $guestUser->status = 'Active';
-            $guestUser->save();
-
-            return redirect()->route('guest.account.home')->with('success', 'Welcome to our T-search Management System!');
-        }
+        $google = Socialite::driver('google')->user();
     } catch (\Exception $ex) {
-        return redirect()->back()->with('error', 'Google authentication failed. ' . $ex->getMessage());
+        report($ex);
+
+        return $fail('Google authentication failed. Please try again.');
+    }
+
+    $email = strtolower((string) $google->getEmail());
+    $account = GuestAccount::where('email', $google->getEmail())->first();
+
+    if ($account && $account->action === 'deleted') {
+        return $fail('Your account has been deleted.');
+    }
+
+    if ($account && $account->account_status === 'blocked') {
+        return $fail('Your account has been blocked due to multiple failed login attempts.');
+    }
+
+    if (!$account) {
+        $domain = config('auth.registration_email_domain');
+
+        if (!str_ends_with($email, '@' . $domain)) {
+            return $fail("Please sign in with your @$domain email address.");
+        }
+
+        $userCode = $this->generateUserCode();
+
+        $account = GuestAccount::create([
+            'profile' => $this->saveGoogleAvatar($google->getAvatar(), $userCode),
+            'name' => $google->getName(),
+            'email' => $email,
+            'type' => 'student',
+            'user_code' => $userCode,
+        ]);
+    }
+
+    if ($account->awaiting_email_confirmation) {
+        // whoever registered this address never proved they own it, so their password must not survive
+        $account->password = null;
+        $account->awaiting_email_confirmation = false;
+    }
+
+    $account->google_id = $google->getId();
+    $account->status = 'Active';
+    $account->save();
+
+    Auth::guard('guest_account')->login($account, true);
+    $request->session()->regenerate();
+
+    return redirect()->route('guest.account.home')->with('success', 'Welcome to our T-search Management System!');
+}
+
+/** The picture is a nicety: signing in must work without it. */
+private function saveGoogleAvatar(?string $url, string $userCode): ?string
+{
+    try {
+        $image = $url ? imagecreatefromstring(file_get_contents($url)) : false;
+
+        if ($image === false) {
+            return null;
+        }
+
+        $directory = public_path('assets/img/guest_profile');
+        is_dir($directory) || mkdir($directory, 0755, true);
+
+        $filename = time() . '_' . $userCode . '.png';
+        imagepng($image, $directory . '/' . $filename);
+
+        return $filename;
+    } catch (\Exception $ex) {
+        report($ex);
+
+        return null;
     }
 }
 

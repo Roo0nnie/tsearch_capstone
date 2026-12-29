@@ -28,9 +28,15 @@
                             <div class="button-group mt-3">
 
 
+                                @foreach (['status' => 'alert-info', 'error' => 'alert-danger'] as $key => $style)
+                                    @if (session($key))
+                                        <div class="alert {{ $style }}" role="alert">{{ session($key) }}</div>
+                                    @endif
+                                @endforeach
+
                                 <!-- Login Form -->
                                 <form method="POST"
-                                    action="{{ isset($userType) ? route('login', ['userType' => $userType]) : route('guest.auth.google') }}">
+                                    action="{{ isset($userType) ? route('login', ['userType' => $userType]) : route('guest.account.login.submit') }}">
                                     @csrf
                                     <div class="form-floating mb-3">
                                         <input type="email" class="form-control @error('email') is-invalid @enderror"
@@ -90,6 +96,17 @@
                                         @endif
                                     </div>
                                 </form>
+
+                                @unless (isset($userType))
+                                    <div class="mt-3">
+                                        <a class="btn btn-outline-secondary" href="{{ route('guest.auth.google') }}">
+                                            <i class="fa-brands fa-google me-2"></i>Sign in with Google
+                                        </a>
+                                        <p class="mt-2">No account?
+                                            <a href="{{ route('guest.account.register') }}">Create one</a>
+                                        </p>
+                                    </div>
+                                @endunless
                             </div>
 
                         </div>
