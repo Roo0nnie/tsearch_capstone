@@ -18,7 +18,7 @@ class LogHistoryExportController extends Controller
     public function viewPdf()
     {
         $data = LogHistory::all();
-        $pdf = PDF::loadView('admin.admin_page.log_history.logHistoryExportPdf', compact('data'))->setPaper('a4', 'Portrait');
+        $pdf = PDF::loadView('admin.admin_page.log_history.logHistoryExportPdf', ['logs' => $data])->setPaper('a4', 'Portrait');
 
         return $pdf->stream('LogHistory.pdf');
     }
@@ -26,7 +26,7 @@ class LogHistoryExportController extends Controller
     public function downloadPdf()
     {
         $data = LogHistory::all();
-        $pdf = PDF::loadView('admin.admin_page.log_history.logHistoryExportPdf', compact('data'))->setPaper('a4', 'Portrait');
+        $pdf = PDF::loadView('admin.admin_page.log_history.logHistoryExportPdf', ['logs' => $data])->setPaper('a4', 'Portrait');
 
         return $pdf->download('LogHistory.pdf');
     }
